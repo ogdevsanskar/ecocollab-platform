@@ -1,0 +1,46 @@
+/* Mapbox GL CSS */
+@import 'mapbox-gl/dist/mapbox-gl.css';
+
+/* Custom map styles */
+.mapboxgl-popup {
+  max-width: 300px;
+}
+
+.mapboxgl-popup-content {
+  background: rgba(17, 24, 39, 0.95);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 8px;
+  color: white;
+}
+
+.mapboxgl-popup-close-button {
+  color: rgba(156, 163, 175, 1);
+  font-size: 18px;
+  font-weight: bold;
+}
+
+.mapboxgl-popup-close-button:hover {
+  color: white;
+}
+
+.mapboxgl-popup-tip {
+  border-top-color: rgba(17, 24, 39, 0.95);
+  border-bottom-color: rgba(17, 24, 39, 0.95);
+}
+
+.mapboxgl-ctrl-group {
+  background: rgba(17, 24, 39, 0.9);
+  border: 1px solid rgba(59, 130, 246, 0.2);
+  border-radius: 6px;
+}
+
+.mapboxgl-ctrl button {
+  color: rgba(156, 163, 175, 1);
+}
+
+.mapboxgl-ctrl button:hover {
+  color: white;
+  background: rgba(59, 130, 246, 0.1);
+}

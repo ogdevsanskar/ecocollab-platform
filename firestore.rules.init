@@ -1,0 +1,10 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Temporary permissive rules for initial data seeding
+    // WARNING: Only use this during development setup
+    match /{document=**} {
+      allow read, write: if true;
+    }
+  }
+}

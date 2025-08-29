@@ -1,0 +1,18 @@
+{
+  "extends": "next/core-web-vitals",
+  "ignorePatterns": [
+    "tailwind.config.js", 
+    "postcss.config.mjs", 
+    "next.config.mjs",
+    "scripts/**/*",
+    "*.config.js",
+    "simple-test.js",
+    "test-*.js"
+  ],
+  "rules": {
+    "no-inline-styles": "off",
+    "react/forbid-dom-props": "off",
+    "react/no-inline-styles": "off",
+    "@next/next/no-inline-styles": "off"
+  }
+}

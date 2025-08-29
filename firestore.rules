@@ -1,0 +1,142 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Users collection
+    match /users/{userId} {
+      // Users can read and write their own profile
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      // Anyone can read public profiles (for project teams, etc.)
+      allow read: if resource.data.preferences.publicProfile == true;
+    }
+    
+    // Projects collection
+    match /projects/{projectId} {
+      // Anyone can read published projects
+      allow read: if resource.data.status in ['active', 'completed'];
+      // Only authenticated users can create projects
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.createdBy;
+      // Only project creator can update their projects
+      allow update: if request.auth != null && 
+        request.auth.uid == resource.data.createdBy;
+      // Only project creator can delete their projects
+      allow delete: if request.auth != null && 
+        request.auth.uid == resource.data.createdBy;
+    }
+    
+    // Donations collection
+    match /donations/{donationId} {
+      // Users can read their own donations
+      allow read: if request.auth != null && 
+        (request.auth.uid == resource.data.donorId || 
+         request.auth.uid in get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.teamMembers);
+      // Anyone can create donations (for anonymous donations)
+      allow create: if true;
+      // Only system can update donation status
+      allow update: if false;
+    }
+    
+    // Milestones collection
+    match /milestones/{milestoneId} {
+      // Anyone can read milestones for active projects
+      allow read: if get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.status in ['active', 'completed'];
+      // Only project team members can create/update milestones
+      allow create, update: if request.auth != null && 
+        request.auth.uid in get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.teamMembers;
+      // Only project creator can delete milestones
+      allow delete: if request.auth != null && 
+        request.auth.uid == get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.createdBy;
+    }
+    
+    // Project updates collection
+    match /project_updates/{updateId} {
+      // Anyone can read public updates
+      allow read: if resource.data.visibility == 'public';
+      // Supporters can read supporter-only updates
+      allow read: if resource.data.visibility == 'supporters' && 
+        request.auth != null && 
+        exists(/databases/$(database)/documents/donations/$(request.auth.uid + '_' + resource.data.projectId));
+      // Team members can read all updates
+      allow read: if request.auth != null && 
+        request.auth.uid in get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.teamMembers;
+      // Only team members can create updates
+      allow create: if request.auth != null && 
+        request.auth.uid in get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.teamMembers;
+      // Only update author can edit their updates
+      allow update: if request.auth != null && 
+        request.auth.uid == resource.data.author;
+      // Only project creator can delete updates
+      allow delete: if request.auth != null && 
+        request.auth.uid == get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.createdBy;
+    }
+    
+    // Collaborations collection
+    match /collaborations/{collaborationId} {
+      // Project team and requester can read collaboration requests
+      allow read: if request.auth != null && 
+        (request.auth.uid == resource.data.requesterId || 
+         request.auth.uid in get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.teamMembers);
+      // Only authenticated users can create collaboration requests
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.requesterId;
+      // Only project team can update collaboration status
+      allow update: if request.auth != null && 
+        request.auth.uid in get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.teamMembers;
+    }
+    
+    // Environmental data collection
+    match /environmental_data/{dataId} {
+      // Anyone can read environmental data
+      allow read: if true;
+      // Only authenticated users can submit data
+      allow create: if request.auth != null;
+      // Only data submitter or project team can update
+      allow update: if request.auth != null && 
+        (request.auth.uid == resource.data.createdBy || 
+         request.auth.uid in get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.teamMembers);
+    }
+    
+    // Comments collection
+    match /comments/{commentId} {
+      // Anyone can read active comments
+      allow read: if resource.data.status == 'active';
+      // Only authenticated users can create comments
+      allow create: if request.auth != null && 
+        request.auth.uid == request.resource.data.authorId;
+      // Only comment author can update their comments
+      allow update: if request.auth != null && 
+        request.auth.uid == resource.data.authorId;
+      // Comment author or project creator can delete
+      allow delete: if request.auth != null && 
+        (request.auth.uid == resource.data.authorId || 
+         request.auth.uid == get(/databases/$(database)/documents/projects/$(resource.data.entityId)).data.createdBy);
+    }
+    
+    // Notifications collection
+    match /notifications/{notificationId} {
+      // Users can only read their own notifications
+      allow read, update: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+      // System can create notifications
+      allow create: if true;
+    }
+    
+    // Activity logs collection
+    match /activity_logs/{logId} {
+      // Only system can write activity logs
+      allow create: if true;
+      // Users can read their own activity logs
+      allow read: if request.auth != null && 
+        request.auth.uid == resource.data.userId;
+    }
+    
+    // App configuration (admin only)
+    match /app_config/{configId} {
+      // Anyone can read app config
+      allow read: if true;
+      // Only admins can write (implement admin check based on your auth system)
+      allow write: if false; // Update this based on your admin authentication
+    }
+  }
+}

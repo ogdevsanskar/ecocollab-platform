@@ -1,0 +1,25 @@
+# Node.js scripts and config files
+scripts/
+*.config.js
+*.config.mjs
+simple-test.js
+test-*.js
+
+# Build and dependency directories
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Environment files
+.env*
+
+# Firebase files
+.firebase/
+firebase-debug.log
+firestore-debug.log
+
+# Other generated files
+coverage/
+.nyc_output/
